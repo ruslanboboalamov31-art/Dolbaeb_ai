@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10111a">
+<title>NOVA AI — твой личный ИИ</title>
+<style>
+:root{color-scheme:dark;--bg:#10111a;--panel:#171925;--panel2:#202336;--line:#2b2e43;--text:#f4f4fb;--muted:#a3a6bb;--accent:#9a83ff;--accent2:#6f5ce7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#35275f 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;height:100dvh}
+button,textarea,input,select{font:inherit}button{cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-columns:280px 1fr;max-width:1600px;margin:auto}
+.sidebar{background:#12141fdd;border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;letter-spacing:.4px}
+.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#b29cff,#654bdb);display:grid;place-items:center;box-shadow:0 7px 25px #765be655;font-size:20px}
+.sub{font-size:12px;color:var(--muted);margin-top:-10px}
+.new{border:1px solid #51477e;background:#292342;color:#fff;border-radius:12px;padding:12px;text-align:left;font-weight:650}
+.section{font-size:11px;color:#777c98;text-transform:uppercase;letter-spacing:1.2px;margin:12px 4px 0}
+.history{display:flex;flex-direction:column;gap:6px;overflow:auto}
+.history button{border:0;background:transparent;color:#c9cadd;text-align:left;padding:9px 10px;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history button:hover,.history button.active{background:var(--panel2)}
+.sidebottom{margin-top:auto;display:grid;gap:9px}
+.setting{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;color:var(--muted);text-align:left}
+.main{min-width:0;display:flex;flex-direction:column;position:relative}
+.topbar{height:65px;border-bottom:1px solid #292b3b;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.model{font-size:13px;color:#d9d7ed;background:#1d2030;border:1px solid var(--line);padding:7px 11px;border-radius:20px}
+.status{font-size:12px;color:#a9e3c2}
+.chat{flex:1;overflow:auto;padding:28px 20px 20px}
+.inner{max-width:850px;margin:0 auto}
+.welcome{text-align:center;padding:11vh 12px 30px}
+.orb{width:66px;height:66px;margin:0 auto 20px;border-radius:23px;background:linear-gradient(145deg,#b6a4ff,#6046ce);display:grid;place-items:center;font-size:30px;box-shadow:0 12px 50px #765be655}
+h1{font-size:clamp(30px,5vw,43px);margin:0 0 8px;letter-spacing:-1.5px}
+.gradient{background:linear-gradient(90deg,#fff,#bbaaff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome p{color:var(--muted);margin:0 auto;max-width:480px}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:30px auto 0;max-width:640px}
+.suggestion{border:1px solid var(--line);background:#191c2a;color:#d9daeb;text-align:left;border-radius:13px;padding:14px;min-height:75px}
+.suggestion:hover{border-color:#7161b9;background:#22223a}
+.suggestion b{display:block;color:#fff;margin-bottom:3px}.suggestion small{color:var(--muted)}
+.message{display:flex;gap:13px;margin:0 auto 22px;max-width:780px;align-items:flex-start}
+.avatar{width:32px;height:32px;flex:none;border-radius:11px;display:grid;place-items:center;background:#28213f;color:#c5b7ff}
+.message.user .avatar{background:#28374a;color:#b7d9ff}
+.content{padding-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.message.user .content{background:#202437;border:1px solid #30344b;border-radius:14px;padding:11px 14px}
+.typing{color:var(--muted);font-size:13px}
+.composer-wrap{padding:10px 20px 22px}
+.composer{max-width:850px;margin:auto;background:#1a1d2b;border:1px solid #393b55;border-radius:18px;padding:10px;box-shadow:0 12px 45px #0003}
+textarea{width:100%;resize:none;border:0;outline:0;background:transparent;color:var(--text);padding:9px 10px;min-height:48px;max-height:180px}
+.composer-foot{display:flex;align-items:center;justify-content:space-between;padding:4px 3px 1px 9px;color:var(--muted);font-size:11px}
+.send{width:38px;height:38px;border:0;border-radius:12px;background:linear-gradient(135deg,#a994ff,#7156e4);color:white;font-size:18px}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.note{text-align:center;color:#74788e;font-size:11px;margin-top:9px}
+.modalback{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:18px;z-index:5}
+.modal{width:min(460px,100%);background:#191c2a;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 80px #0008}
+.modal h2{margin:0 0 15px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}
+.field input,.field select{background:#10121d;color:white;border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;outline:none}
+.modalactions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.modalactions button{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#24283a;color:white}
+.modalactions .primary{background:#7156e4;border-color:#7156e4}
+@media(max-width:720px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{padding:0 16px}.chat{padding:18px 14px}.composer-wrap{padding:8px 12px 14px}.welcome{padding-top:9vh}.suggestions{grid-template-columns:1fr}.model{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">✦</div><span>NOVA AI</span></div>
+    <div class="sub">Твой личный ИИ-помощник</div>
+    <button class="new" id="newChat">＋ Новый диалог</button>
+    <div class="section">История</div>
+    <div class="history" id="history"></div>
+    <div class="sidebottom">
+      <button class="setting" id="settingsBtn">⚙ Настройки NOVA</button>
+      <div class="sub">NOVA AI · личная лаборатория</div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><strong>Чат</strong><span class="model" id="modelBadge">Модель: серверная настройка</span><span class="status">● Готов к работе</span></header>
+    <section class="chat" id="chat"><div class="inner" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="orb">✦</div><h1>Привет, я <span class="gradient">NOVA</span></h1>
+        <p>Твой личный ИИ для идей, вопросов, творчества и повседневных задач.</p>
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Помоги придумать оригинального персонажа"><b>🎨 Создать персонажа</b><small>Внешность, характер и история</small></button>
+          <button class="suggestion" data-prompt="Объясни простыми словами, как работает искусственный интеллект"><b>🧠 Разобраться в теме</b><small>Понятные объяснения</small></button>
+          <button class="suggestion" data-prompt="Придумай пять необычных идей для проекта"><b>💡 Найти идею</b><small>Нестандартные задумки</small></button>
+          <button class="suggestion" data-prompt="Помоги написать красивый текст"><b>✍️ Написать текст</b><small>Черновик или редактура</small></button>
+        </div>
+      </div>
+    </div></section>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="prompt" rows="1" placeholder="Напиши сообщение NOVA..."></textarea>
+        <div class="composer-foot"><span>Enter — отправить · Shift + Enter — новая строка</span><div style="display:flex;gap:8px;align-items:center"><button id="imageBtn" class="setting" style="padding:8px 10px">✧ Создать изображение</button><button class="send" id="send" title="Отправить">➤</button></div></div>
+      </div>
+      <div class="note">Ответы создаёт подключённая AI-модель. Проверяй важную информацию.</div>
+    </div>
+  </main>
+</div>
+<div class="modalback" id="imageModal">
+  <div class="modal">
+    <h2>Создать изображение</h2>
+    <div class="field"><label for="imagePrompt">Что нужно нарисовать?</label><input id="imagePrompt" placeholder="Например: уютный футуристический город ночью, аниме-стиль"></div>
+    <p style="color:#a3a6bb;font-size:12px;line-height:1.5">Генерация изображений требует доступного API-ключа и может тарифицироваться отдельно.</p>
+    <div id="imageStatus" style="color:#c8c3e8;font-size:13px"></div>
+    <div id="imageResult"></div>
+    <div class="modalactions"><button id="closeImageModal">Закрыть</button><button class="primary" id="makeImage">Сгенерировать</button></div>
+  </div>
+</div>
+<div class="modalback" id="modal">
+  <div class="modal">
+    <h2>Настройки NOVA</h2>
+    <div class="field"><label for="personality">Характер ассистента</label><input id="personality" value="дружелюбный, живой, умный и с чувством юмора"></div>
+    <p style="color:#a3a6bb;font-size:12px;line-height:1.5">API-ключ хранится на сервере в переменной окружения OPENAI_API_KEY, а не в браузере.</p>
+    <div class="modalactions"><button id="closeModal">Закрыть</button><button class="primary" id="saveSettings">Сохранить</button></div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+let chats=JSON.parse(localStorage.getItem("nova_chats")||"[]");
+let activeId=null, busy=false, personality=localStorage.getItem("nova_personality")||"дружелюбный, живой, умный и с чувством юмора";
+$("#personality").value=personality;
+function persist(){localStorage.setItem("nova_chats",JSON.stringify(chats));renderHistory()}
+function current(){return chats.find(c=>c.id===activeId)}
+function newChat(){const c={id:crypto.randomUUID(),title:"Новый диалог",messages:[]};chats.unshift(c);activeId=c.id;persist();render()}
+function renderHistory(){const el=$("#history");el.innerHTML="";chats.forEach(c=>{const b=document.createElement("button");b.textContent="▢  "+c.title;b.className=c.id===activeId?"active":"";b.onclick=()=>{activeId=c.id;render()};el.append(b)})}
+function render(){const c=current();const wrap=$("#messages");wrap.innerHTML="";if(!c||!c.messages.length){wrap.innerHTML=`<div class="welcome" id="welcome"><div class="orb">✦</div><h1>Привет, я <span class="gradient">NOVA</span></h1><p>Твой личный ИИ для идей, вопросов, творчества и повседневных задач.</p><div class="suggestions"><button class="suggestion" data-prompt="Помоги придумать оригинального персонажа"><b>🎨 Создать персонажа</b><small>Внешность, характер и история</small></button><button class="suggestion" data-prompt="Объясни простыми словами, как работает искусственный интеллект"><b>🧠 Разобраться в теме</b><small>Понятные объяснения</small></button><button class="suggestion" data-prompt="Придумай пять необычных идей для проекта"><b>💡 Найти идею</b><small>Нестандартные задумки</small></button><button class="suggestion" data-prompt="Помоги написать красивый текст"><b>✍️ Написать текст</b><small>Черновик или редактура</small></button></div></div>`;wrap.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{ $("#prompt").value=b.dataset.prompt;send()})}else c.messages.forEach(m=>addMessage(m.role,m.content));$("#chat").scrollTop=$("#chat").scrollHeight;renderHistory()}
+function addMessage(role,content){const row=document.createElement("div");row.className="message "+(role==="user"?"user":"assistant");const av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"Вы":"✦";const body=document.createElement("div");body.className="content";body.textContent=content;row.append(av,body);$("#messages").append(row)}
+async function send(){if(busy)return;const input=$("#prompt"),text=input.value.trim();if(!text)return;if(!current())newChat();const c=current();c.messages.push({role:"user",content:text});if(c.messages.filter(m=>m.role==="user").length===1)c.title=text.slice(0,36)+(text.length>36?"…":"");input.value="";input.style.height="auto";persist();render();addMessage("assistant","NOVA думает…");const placeholder=$("#messages").lastElementChild.querySelector(".content");busy=true;$("#send").disabled=true;
+try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:c.messages,personality})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Ошибка сервера");const reply=data.reply||"Пустой ответ";c.messages.push({role:"assistant",content:reply});placeholder.textContent=reply;persist()}catch(e){placeholder.textContent="Не удалось получить ответ: "+e.message+"\n\nПроверь, что сервер запущен и OPENAI_API_KEY настроен."}finally{busy=false;$("#send").disabled=false;$("#chat").scrollTop=$("#chat").scrollHeight}}
+$("#send").onclick=send;$("#prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});$("#prompt").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,180)+"px"});$("#newChat").onclick=newChat;$("#settingsBtn").onclick=()=>$("#modal").style.display="grid";$("#closeModal").onclick=()=>$("#modal").style.display="none";$("#saveSettings").onclick=()=>{personality=$("#personality").value.trim()||"дружелюбный";localStorage.setItem("nova_personality",personality);$("#modal").style.display="none"};$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").style.display="none"};
+
+$("#imageBtn").onclick=()=>{$("#imageModal").style.display="grid";$("#imagePrompt").focus()};
+$("#closeImageModal").onclick=()=>$("#imageModal").style.display="none";
+$("#imageModal").onclick=e=>{if(e.target.id==="imageModal")$("#imageModal").style.display="none"};
+$("#makeImage").onclick=async()=>{
+  const prompt=$("#imagePrompt").value.trim();
+  if(!prompt){$("#imageStatus").textContent="Сначала опиши изображение.";return}
+  const btn=$("#makeImage");btn.disabled=true;$("#imageStatus").textContent="NOVA создаёт изображение…";$("#imageResult").innerHTML="";
+  try{
+    const r=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
+    const data=await r.json();if(!r.ok)throw new Error(data.error||"Ошибка генерации");
+    const img=document.createElement("img");img.src=data.image;img.alt="Изображение, созданное NOVA";img.style.cssText="display:block;width:100%;border-radius:12px;margin-top:12px";
+    $("#imageResult").append(img);$("#imageStatus").textContent="Готово!"; 
+  }catch(e){$("#imageStatus").textContent="Не получилось: "+e.message}
+  finally{btn.disabled=false}
+};
+
+if(chats.length){activeId=chats[0].id;render()}else newChat();
+</script>
+</body>
+</html>
